@@ -1,4 +1,5 @@
-# Welcome to the SmartMealAI Wiki!
+# SmartMealAI — AI-Powered Personalized Nutrition and Meal Planning
+> _Repository: [SmartMealAI](https://github.com/zrjohnson3/SmartMealAI)_
 
 ## A. Overview
 
@@ -7,6 +8,11 @@
 
 **Brief Description**:  
 SmartMeal AI is a cross-platform application that generates personalized meal plans and grocery lists based on user inputs and preferences. The app uses AI (Gemini API) to craft tailored recipes, integrates with the Edamam API for nutrition information, and allows users to store and manage their preferences, saved meals, and goals via Firebase backend.
+
+**Ideal Users**:
+- Health-conscious individuals
+- Users with dietary restrictions (vegan, gluten-free, etc.)
+- Busy professionals seeking meal/grocery automation
 
 **Main Features**:
 - Account signup/login with Firebase Authentication
@@ -28,11 +34,7 @@ SmartMeal AI is a cross-platform application that generates personalized meal pl
 
 ---
 
-## B. App Flow Diagram & Architecture
-
-![App Flow Diagram](https://github.com/zrjohnson3/SmartMealAI/blob/main/assets/images/app-flow.jpg)
-
-
+## B. Architecture
 
 ### Frontend Architecture
 - Built in FlutterFlow using Dart.
@@ -54,7 +56,7 @@ SmartMeal AI is a cross-platform application that generates personalized meal pl
 ## C. UX Flow
 
 ### Wireframes
-_(Insert wireframes/screenshots of login, dashboard, meal planner, profile)_
+![App Flow Diagram](https://github.com/zrjohnson3/SmartMealAI/blob/main/assets/images/app-flow.jpg)
 
 ### App Screen Flow
 1. Login/Signup Screen
@@ -69,23 +71,100 @@ _(Insert wireframes/screenshots of login, dashboard, meal planner, profile)_
 
 ## D. Database Schema
 
-### Database Diagram
-_(Insert database diagram image here)_
+### 📊 Firebase Firestore Schema – SmartMealAI
 
-### Collections and Documents
-- **users**: Stores user profile, preferences, login timestamp.
-- **userMeals**: Each document contains meal plans generated for a user.
-- **npsFeedback**: NPS responses linked to userID.
-- **surveyResponses**: Stores detailed onboarding and food preference data.
+This document outlines the structured schema used in the SmartMealAI application. It reflects how collections and documents are organized across Firestore, ensuring maintainability, data integrity, and scalability for both development and production environments.
 
-### Fields and Data Types
-- `users/{uid}`: name (string), email (string), preferences (map), lastLogin (timestamp)
-- `userMeals/{mealId}`: title (string), calories (int), items (array), createdAt (timestamp)
-- `npsFeedback/{responseId}`: score (int), userId (ref), submittedAt (timestamp)
-- `surveyResponses/{surveyId}`: diet (list), allergies (list), calorieTarget (int), goal (string)
+---
 
-### JSON Schema
-_(Will follow standard 305Soft JSON conventions, to be detailed in file)_
+## 🔹 Collection: `users`
+
+Stores primary user profile and account metadata.
+
+| Field Name           | Data Type         | Description                                               |
+|----------------------|------------------|-----------------------------------------------------------|
+| `email`              | `String`         | User's email address                                      |
+| `display_name`       | `String`         | User’s full name or display name                          |
+| `photo_url`          | `Image Path`     | Optional profile image                                    |
+| `uid`                | `String`         | Unique identifier (Auth UID)                              |
+| `created_time`       | `DateTime`       | Timestamp of account creation                             |
+| `phone_number`       | `String`         | Optional contact number                                   |
+| `birthday`           | `DateTime`       | User’s birth date                                         |
+| `login_count`        | `Integer`        | Number of logins                                          |
+| `net_promoter_score` | `List<Double>`   | NPS scores (e.g., [8, 9, 10])                             |
+| `feedback`           | `List<String>`   | Written user feedback entries                             |
+| `last_meal_creation` | `DateTime`       | Timestamp of last AI meal generation                      |
+| `one_or_three_days`  | `Boolean`        | Toggle for meal frequency preference                      |
+
+---
+
+## 🔹 Subcollection: `users → preferences`
+
+Captures onboarding and dietary survey data for each user.
+
+| Field Name             | Data Type          | Description                                              |
+|------------------------|-------------------|----------------------------------------------------------|
+| `uid`                  | `Doc Reference`   | Link to parent user                                      |
+| `goals`                | `String`          | User-defined health goals                                |
+| `notes`                | `String`          | Optional notes or freeform feedback                      |
+| `gender`               | `String`          | User's gender                                            |
+| `allergies_restrictions` | `List<String>` | Allergy/dietary restrictions                             |
+| `weight`               | `String`          | User's weight (string to allow units flexibility)        |
+| `height`               | `String`          | User's height                                            |
+| `age`                  | `String`          | User's age                                               |
+| `weekly_meal`          | `String`          | Number of meals per week targeted                        |
+| `favorite_cuisine`     | `List<String>`    | Favorite cuisine types                                   |
+| `dietary_preferences`  | `String`          | Vegan, Keto, etc.                                        |
+| `activity_level`       | `String`          | Sedentary, Active, etc.                                  |
+| `cal_target`           | `Integer`         | Daily calorie target                                     |
+
+---
+
+## 🔹 Subcollection: `users → userMeals`
+
+Stores generated meal plans and associated metadata.
+
+| Field Name     | Data Type         | Description                        |
+|----------------|------------------|------------------------------------|
+| `uid`          | `Doc Reference`  | Reference to user                  |
+| `mealName`     | `String`         | Name of the generated meal         |
+| `mealCalories` | `Double`         | Total calories                     |
+| `mealItems`    | `List<String>`   | List of ingredients or items       |
+| `createdAt`    | `DateTime`       | Timestamp when meal was created    |
+
+---
+
+## 🔹 Subcollection: `users → userFavoriteMeals`
+
+Stores favorited meals with quick lookup capability.
+
+| Field Name        | Data Type         | Description                      |
+|-------------------|------------------|----------------------------------|
+| `uid`             | `Doc Reference`  | Link to user                     |
+| `mealNameFav`     | `String`         | Favorited meal name              |
+| `mealCaloriesFav` | `Double`         | Calories                         |
+| `mealRecipeFav`   | `List<String>`   | Step-by-step instructions        |
+| `mealImageFav`    | `Image Path`     | Display image                    |
+
+---
+
+## 🔹 Subcollection: `users → aiRecipes`
+
+Stores AI-generated recipes (via Gemini).
+
+| Field Name     | Data Type         | Description                              |
+|----------------|------------------|------------------------------------------|
+| `uid`          | `Doc Reference`  | Link to user                             |
+| `messageText`  | `String`         | AI response / recipe body                |
+| `whenCreated`  | `DateTime`       | Timestamp of recipe generation           |
+
+---
+
+### 🔐 Best Practices
+
+- **Environment Separation:** Each environment (Dev, Prod) has its own Firebase project.
+- **Security Rules:** Enforce role-based access using Firestore Rules (`uid == request.auth.uid`).
+- **Validation:** Prefer Firebase schema validation or FlutterFlow field constraints.
 
 ---
 
@@ -143,7 +222,4 @@ _(Will follow standard 305Soft JSON conventions, to be detailed in file)_
 - *(Planned)* for toggling NPS prompt, survey questions, and feature flags
 
 ---
-
-Let me know if you want screenshots, schema images, or markdown formatting improvements included.
-
 
