@@ -12,11 +12,12 @@ SmartMeal AI is a cross-platform application that generates personalized meal pl
 - Account signup/login with Firebase Authentication
 - Personalized user profile and meal planning survey
 - Meal plan generation based on diet, allergies, goals
-- Regenerate meals using AI integration (Gemini/OpenAI)
-- Grocery list generation
+- Quickly regenerate a meals using plan
+- Recipe generation using AI
 - Save, edit, and view meal plans
 - Net Promoter Score survey popup
 - Metrics tracking (HEART framework) via Firebase Analytics
+- Google AdMob
 
 **Technologies Used**:
 - **FlutterFlow** (UI + low-code integration)
