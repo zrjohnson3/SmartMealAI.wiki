@@ -28,10 +28,11 @@ SmartMeal AI is a cross-platform application that generates personalized meal pl
 
 ---
 
-## B. Architecture
+## B. App Flow Diagram & Architecture
 
-### Architecture Diagram
-_(Insert system architecture diagram image here)_
+![App Flow Diagram](https://github.com/zrjohnson3/SmartMealAI/blob/main/assets/images/app-flow.jpg)
+
+
 
 ### Frontend Architecture
 - Built in FlutterFlow using Dart.
